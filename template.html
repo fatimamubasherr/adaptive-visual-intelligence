@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Five inspections · Fatima Mubasher</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f4ed;color:#32213e;font:16px/1.55 system-ui;margin:0}main,nav,footer{width:min(1080px,92%);margin:auto}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav,footer{padding:23px 0}a{color:#763661;text-underline-offset:4px}header{display:grid;grid-template-columns:56% 44%;background:#301b3b;color:#fff6ed;border-radius:25px;overflow:hidden}header div{padding:7%}header canvas{width:100%;height:100%;object-fit:cover}small{font: bold 12px monospace;letter-spacing:1.4px;text-transform:uppercase}header small,em{color:#ffcbad}h1,h2{font:normal clamp(46px,6.4vw,84px)/1 Georgia;letter-spacing:-.045em;margin:17px 0}h2{font-size:clamp(31px,4vw,48px)}section{padding:28px 2%}button{font:600 14px system-ui;border:1px solid #c3aac4;padding:12px 17px;background:transparent;color:inherit;border-radius:24px;cursor:pointer;margin:3px}button[aria-pressed=true]{color:white;background:#492452}button:hover{border-color:#872d58}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.card{background:white;border-radius:18px;padding:20px}.card:nth-child(2){background:#f9dfcd}.card:nth-child(3){background:#e9def1}.card b{display:block;font:42px Georgia;margin:7px 0}.card div{font-size:14px}.card i{display:block;height:7px;border-radius:6px;background:#8a416b;margin:6px 0 10px}.card i:last-child{background:#346771}.panel{background:#fff;border-radius:22px;padding:4%}p{max-width:74ch}#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}#tiles canvas{width:100%;image-rendering:pixelated;border-radius:10px}#tiles div{font:14px monospace}details{padding:16px 0}summary{cursor:pointer;font-weight:bold}footer{border-top:1px solid #d5c8ce}.note{background:#f1e6db;border-left:3px solid #883f60;padding:14px 20px}#finding{font:22px/1.4 Georgia} @media(max-width:740px){header{display:block}header canvas{height:174px;display:block}.stats{grid-template-columns:1fr}.card{padding:15px}.card b{font-size:32px}#tiles{grid-template-columns:repeat(3,1fr)}button{padding:9px 12px}nav{font-size:13px}}
+</style>
+<nav><b>✳ &nbsp; Fatima Mubasher</b><a href="https://github.com/fatimamubasherr/adaptive-visual-intelligence">Research repository ↗</a></nav>
+<main><header><div><small>Adaptive Visual Intelligence · 01</small><h1>Five <em>inspections.</em></h1><p>In my family’s factory, the yarn can change before the next batch of sweaters. If I could show an inspector just five images of the new fabric, which five should I pick?</p><small>Synthetic pilot · 30 seeds per setting</small></div><canvas id="loom" width="620" height="470" aria-label="Illustrated woven swatch in mulberry, lilac and peach"></canvas></header>
+<section><small>01 / Compare the strategies</small><div class="line"><h2>Change the weave.</h2><div id="settings"><button>No shift</button><button>Moderate</button><button>Strong</button></div></div>
+<p>Each batch has 100 clean and 100 flawed test images. The frozen detector keeps its original cutoff. The other two recalibrate using five labels picked at random or closest to that cutoff.</p>
+<div id="cards" class="stats"></div><div id="finding" aria-live="polite"></div>
+<details><summary>How to read the scores</summary><p>The large number is average classification error. Misses are measured among flawed images, false alarms among clean ones. The test set is balanced, so each rate contributes half the overall error. Lower is better. The bars span 0–100%.</p></details></section>
+<section class="panel"><small>02 / Inspect the query batch · seed 0</small><h2>Which five made the cut?</h2><p>These are the actual grayscale inputs from one simulated run, enlarged from 32 × 32 pixels. Switch strategies to see which pool records were selected.</p><div id="methods"><button>Random</button><button>Near cutoff</button></div><div id="tiles"></div><span id="picked"></span></section>
+<section><small>03 / Field notes</small><h2>When uncertainty misleads.</h2><p>With a strong shift, the old cutoff flags almost everything. Asking about images near that cutoff can leave most of the new texture range unexplored. Choosing five at random reduces false alarms here, but lets more defects through.</p><p class="note"><b>What I would test next</b> · Give two slots to uncertain examples and three to samples from across the score distribution. Then repeat on separate rolls of real fabric, with an inspector defining which defects matter.</p>
+<p>This is a threshold experiment on generated textures. A simulated flaw is a dark 2 × 5 pixel patch. All labels come from the generator. No factory photos, trained neural network or human inspection results are represented here.</p></section></main><footer>Fatima Mubasher ୨୧ <a href="https://github.com/fatimamubasherr/adaptive-visual-intelligence/blob/research/five-inspections/results.csv">Per-run data ↗</a></footer>
+<script>
+const data=/*RESULTS*/null
+const $=id=>document.getElementById(id), ctx=$('loom').getContext('2d')
+const palette=['#412344','#712d59','#da7780','#ffbe94','#f5d1a4','#bb90ba','#795888','#4c345e']
+ctx.fillStyle='#281a34';ctx.fillRect(0,0,620,470)
+for(let y=0;y<60;y++)for(let x=0;x<78;x++){
+let wave=Math.floor(4*Math.sin(x/12)+2*Math.cos(y/9)),stripe=Math.floor((x+y+wave+20)/5)%8,v=(x+y)%2
+ctx.fillStyle=palette[v?stripe:(Math.floor(x/7)+Math.floor(y/8))%8];ctx.fillRect(x*8,y*8,v?7:8,v?8:7)
+ctx.fillStyle='rgba(255,236,214,.3)';ctx.fillRect(x*8,y*8,v?2:7,v?7:2)}
+let shift=2,method=1
+const mean=a=>a.reduce((x,y)=>x+y)/a.length, errors=d=>d.misses.map((x,i)=>(x+d.alarms[i])/2)
+function draw(){
+if(!data)return
+const group=data[shift]
+for(const [id,n] of [['settings',shift],['methods',method]])Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+$('cards').innerHTML=Object.values(group).map((d,i)=>{
+const m=mean(d.misses),a=mean(d.alarms)
+return '<div class="card"><small>'+['Frozen','Random','Near cutoff'][i]+'</small><b>'+mean(errors(d)).toFixed(2)+'%</b><div>Missed flaws · '+m.toFixed(1)+'%<i style="width:'+m+'%"></i>False alarms · '+a.toFixed(1)+'%<i style="width:'+a+'%"></i></div></div>'}).join('')
+const delta=errors(group.margin).map((x,i)=>x-errors(group.random)[i])
+$('finding').textContent='Across 30 paired runs, random selection had lower error in '+delta.filter(x=>x>0).length+', near-cutoff selection in '+delta.filter(x=>x<0).length+', and '+delta.filter(x=>x===0).length+' tied.'
+const samples=(method?group.margin:group.random).examples
+$('tiles').replaceChildren()
+for(let [i,y,s] of samples){
+let box=document.createElement('div'),c=document.createElement('canvas');c.width=c.height=32
+let a=c.getContext('2d'),p=a.createImageData(32,32)
+Array.from(atob(s)).forEach((z,j)=>{let v=z.charCodeAt(0);p.data.set([v,v,v,255],4*j)});a.putImageData(p,0,0)
+box.append(c,document.createTextNode('#'+i+' · '+(y?'flaw':'clean')));$('tiles').append(box)}
+$('picked').textContent=samples.filter(x=>x[1]).length+' of 5 selected images contain a simulated flaw.'
+}
+for(const id of ['settings','methods'])Array.from($(id).children).forEach((b,i)=>b.onclick=()=>{if(id==='settings')shift=i;else method=i;draw()})
+draw()
+</script></html>
