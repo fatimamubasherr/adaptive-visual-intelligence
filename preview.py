@@ -2,7 +2,7 @@
 import base64
 import csv
 import json
-from pilot import ROOT, swatches
+from pilot import ROOT, swatches, scores
 
 with (ROOT / 'results.csv').open() as f:
     rows = list(csv.DictReader(f))
@@ -18,7 +18,10 @@ for shift in (0, .5, 1):
             alarms=[int(r['false_alarms']) for r in group],
             examples=[[int(i),int(labels[int(i)]),base64.b64encode(pool[int(i)]).decode()]
                       for i in group[0]['selected'].split()])
+    data['pool'] = scores(pool).tolist()
+    data['cuts'] = {r['method']: float(r['threshold']) for r in rows
+                    if float(r['shift']) == shift and int(r['seed']) == 0}
     out.append(data)
 template = (ROOT/'template.html').read_text()
 (ROOT/'docs').mkdir(exist_ok=True)
-(ROOT/'docs/index.html').write_text(template.replace('/*RESULTS*/null',json.dumps(out)))
+(ROOT/'docs/index.html').write_text(template.replace('/*RESULTS*/null',json.dumps(out)).replace('/*CSV*/null',json.dumps((ROOT/'results.csv').read_text())))
