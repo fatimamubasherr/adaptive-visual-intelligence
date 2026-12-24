@@ -1,45 +1,140 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Five inspections · Fatima Mubasher</title>
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Inspections — Fatima Mubasher</title>
 <style>
-*{box-sizing:border-box}body{background:#f9f4ed;color:#32213e;font:16px/1.55 system-ui;margin:0}main,nav,footer{width:min(1080px,92%);margin:auto}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav,footer{padding:23px 0}a{color:#763661;text-underline-offset:4px}header{display:grid;grid-template-columns:56% 44%;background:#301b3b;color:#fff6ed;border-radius:25px;overflow:hidden}header div{padding:7%}header canvas{width:100%;height:100%;object-fit:cover}small{font: bold 12px monospace;letter-spacing:1.4px;text-transform:uppercase}header small,em{color:#ffcbad}h1,h2{font:normal clamp(46px,6.4vw,84px)/1 Georgia;letter-spacing:-.045em;margin:17px 0}h2{font-size:clamp(31px,4vw,48px)}section{padding:28px 2%}button{font:600 14px system-ui;border:1px solid #c3aac4;padding:12px 17px;background:transparent;color:inherit;border-radius:24px;cursor:pointer;margin:3px}button[aria-pressed=true]{color:white;background:#492452}button:hover{border-color:#872d58}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.card{background:white;border-radius:18px;padding:20px}.card:nth-child(2){background:#f9dfcd}.card:nth-child(3){background:#e9def1}.card b{display:block;font:42px Georgia;margin:7px 0}.card div{font-size:14px}.card i{display:block;height:7px;border-radius:6px;background:#8a416b;margin:6px 0 10px}.card i:last-child{background:#346771}.panel{background:#fff;border-radius:22px;padding:4%}p{max-width:74ch}#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}#tiles canvas{width:100%;image-rendering:pixelated;border-radius:10px}#tiles div{font:14px monospace}details{padding:16px 0}summary{cursor:pointer;font-weight:bold}footer{border-top:1px solid #d5c8ce}.note{background:#f1e6db;border-left:3px solid #883f60;padding:14px 20px}#finding{font:22px/1.4 Georgia} @media(max-width:740px){header{display:block}header canvas{height:174px;display:block}.stats{grid-template-columns:1fr}.card{padding:15px}.card b{font-size:32px}#tiles{grid-template-columns:repeat(3,1fr)}button{padding:9px 12px}nav{font-size:13px}}
-</style>
-<nav><b>✳ &nbsp; Fatima Mubasher</b><a href="https://github.com/fatimamubasherr/adaptive-visual-intelligence">Research repository ↗</a></nav>
-<main><header><div><small>Adaptive Visual Intelligence · 01</small><h1>Five <em>inspections.</em></h1><p>In my family’s factory, the yarn can change before the next batch of sweaters. If I could show an inspector just five images of the new fabric, which five should I pick?</p><small>Synthetic pilot · 30 seeds per setting</small></div><canvas id="loom" width="620" height="470" aria-label="Illustrated woven swatch in mulberry, lilac and peach"></canvas></header>
-<section><small>01 / Compare the strategies</small><div class="line"><h2>Change the weave.</h2><div id="settings"><button>No shift</button><button>Moderate</button><button>Strong</button></div></div>
-<p>Each batch has 100 clean and 100 flawed test images. The frozen detector keeps its original cutoff. The other two recalibrate using five labels picked at random or closest to that cutoff.</p>
-<div id="cards" class="stats"></div><div id="finding" aria-live="polite"></div>
-<details><summary>How to read the scores</summary><p>The large number is average classification error. Misses are measured among flawed images, false alarms among clean ones. The test set is balanced, so each rate contributes half the overall error. Lower is better. The bars span 0–100%.</p></details></section>
-<section class="panel"><small>02 / Inspect the query batch · seed 0</small><h2>Which five made the cut?</h2><p>These are the actual grayscale inputs from one simulated run, enlarged from 32 × 32 pixels. Switch strategies to see which pool records were selected.</p><div id="methods"><button>Random</button><button>Near cutoff</button></div><div id="tiles"></div><span id="picked"></span></section>
-<section><small>03 / Field notes</small><h2>When uncertainty misleads.</h2><p>With a strong shift, the old cutoff flags almost everything. Asking about images near that cutoff can leave most of the new texture range unexplored. Choosing five at random reduces false alarms here, but lets more defects through.</p><p class="note"><b>What I would test next</b> · Give two slots to uncertain examples and three to samples from across the score distribution. Then repeat on separate rolls of real fabric, with an inspector defining which defects matter.</p>
-<p>This is a threshold experiment on generated textures. A simulated flaw is a dark 2 × 5 pixel patch. All labels come from the generator. No factory photos, trained neural network or human inspection results are represented here.</p></section></main><footer>Fatima Mubasher ୨୧ <a href="https://github.com/fatimamubasherr/adaptive-visual-intelligence/blob/research/five-inspections/results.csv">Per-run data ↗</a></footer>
+:root{--ink:#301d34;--paper:#faf6f0;--pink:#f6b49b;--wine:#922f55;--sea:#206964;--line:#dcd0c7}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Avenir Next',system-ui,sans-serif}
+.wrap{width:min(1140px,90%);margin:auto}a{color:inherit;text-underline-offset:4px}button,select,input{font:inherit;cursor:pointer}button,select{color:inherit;border:0;background:none}button,a,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cf7633;outline-offset:4px}
+nav,.flex,footer,.key{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{padding:20px 0;font-size:14px}nav a,footer a{text-decoration:none}nav a:hover,footer a:hover{text-decoration:underline}.brand{display:flex;align-items:center;gap:10px;font-weight:650}.brand svg{width:32px;height:32px}.key{justify-content:flex-start;font-size:13px}.key a{margin-left:15px}
+header{background:#211329;color:#fff7ea;position:relative;isolation:isolate;overflow:hidden;border-radius:24px}#silk{position:absolute;width:100%;height:100%;inset:0;z-index:-2}header:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#211329 0%,#211329ec 27%,transparent 65%)}.intro{padding:clamp(32px,5vw,70px);width:60%}
+.label,small,.tag{font:600 11px/1.5 'SFMono-Regular',Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase}.label{color:var(--wine)}header .label{color:#f8c6ab}h1,h2,h3,.number,blockquote{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0;line-height:1.03;letter-spacing:-.045em}h1{font-size:clamp(68px,7.5vw,106px);margin:18px 0 22px}h1 em{color:#ffbea6}header p{max-width:405px;color:#f9e9ef;font-size:17px}.cta{display:inline-flex;gap:30px;align-items:center;background:#ffd1b8;color:#321b2c;border-radius:24px;padding:12px 21px;font-weight:650;font-size:14px;text-decoration:none;margin-top:12px}.cta:hover{background:white}.sig{position:absolute;right:30px;bottom:23px;font:italic 16px Georgia;color:#ffdfd7}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:23px 0}.strip div{padding:0 18px;text-align:center;border-right:1px solid var(--line);font-size:13px}.strip div:last-child{border:none}.strip b{font:26px Georgia;margin-right:8px}
+section{padding:52px 0}h2{font-size:clamp(37px,4vw,56px);margin:12px 0 18px}h3{font-size:29px}p{max-width:69ch}section p{margin:8px 0 18px;color:#594758}.tabs{display:flex;gap:3px;flex-wrap:wrap;padding:4px;background:#eae1dc;border-radius:30px;width:fit-content}.tabs button,select{font-size:14px;font-weight:600;border-radius:24px;padding:9px 17px}button[aria-pressed=true]{background:var(--ink);color:white}.tabs button:hover{box-shadow:inset 0 0 0 1px #ab8296}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}.card{padding:24px;border:1px solid #e2d6cd;background:#fffdf9;border-radius:17px}.card:nth-child(2){background:#fbe4d6}.card:last-child{background:#eee6f6}.number{font-size:clamp(42px,4.4vw,62px);margin:12px 0 3px}.track{height:7px;border-radius:8px;background:#37244313;margin:6px 0 14px;overflow:hidden}.track i{display:block;height:100%;background:var(--wine)}.track:last-child i{background:var(--sea)}.card .flex{font-size:14px}.card .sub{font-size:13px;margin-bottom:20px}#finding{padding:16px 20px;border-left:3px solid var(--wine);font-size:17px;max-width:none;margin:18px 0;background:#f4eae3}
+details{border-bottom:1px solid var(--line);padding:13px 0}summary{cursor:pointer;font-weight:600}.lab{background:#302039;color:#fff8f0;padding:clamp(20px,4vw,48px);border-radius:24px}.lab .label,.lab small{color:#ffc9ae}.lab p{color:#f2e5eb}.lab .tabs{background:#48334e}.lab button[aria-pressed=true]{background:#ffcfb7;color:#391939}.lab .tabs button{color:#fff}.lab .tabs button[aria-pressed=true]{color:#391939}select{background:#fff0e7;color:var(--ink)}
+#plot{display:block;width:100%;height:170px;margin:15px 0 0}.legend{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffb58f;margin-right:6px}.grey{background:#b7a6bf}.tick{border-radius:0;width:2px;background:#92e6d3}
+#tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 14px}#tiles button{border:2px solid transparent;border-radius:13px;background:#49364f;color:white;padding:9px;text-align:left;font:13px monospace}#tiles button[aria-pressed=true]{border-color:#ffbd9e}#tiles canvas,#zoom{display:block;width:100%;image-rendering:pixelated;border-radius:6px}#tiles canvas{margin-bottom:9px}.inspect{display:grid;grid-template-columns:minmax(140px,220px) 1fr;align-items:center;gap:28px;background:#21162b;padding:24px;border-radius:16px}.inspect h3{margin:10px 0}.inspect label{cursor:pointer;font-size:14px}input{accent-color:#9e456b}#zoom{aspect-ratio:1}.lab .explain{font-size:14px;margin:18px 0 0}.cost{background:#f0e5dc;border-radius:16px;padding:24px;margin-top:24px}.cost input{width:100%}.cost label{font-weight:650}#costResult{display:block;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}.grid p{font-size:16px}footer{border-top:1px solid var(--line);padding:24px 0 46px;font-size:14px}#csv{color:var(--wine);font-weight:650;padding:0}
+@media(max-width:840px){.intro{width:79%}.strip b{display:block}.cards{gap:8px}.card{padding:15px}.card .flex{gap:4px}.inspect{gap:16px}}
+@media(max-width:680px){.wrap{width:92%}nav{padding:14px 0}nav .key a:first-child{display:none}.key a{margin:0}.intro{padding:29px 22px 168px;width:100%}header:after{background:linear-gradient(#211329 0%,#211329ed 44%,transparent 81%)}h1{font-size:clamp(48px,14vw,74px)}header p{font-size:15px}.sig{font-size:13px;right:18px;bottom:13px}.strip{grid-template-columns:1fr 1fr;gap:15px 0}.strip div:nth-child(2){border:0}.strip div{padding:0 4px}section{padding:34px 0}.flex{gap:8px}.cards,.grid{grid-template-columns:1fr}.grid{gap:0}.cards{gap:12px}.card{padding:17px}.card .sub{margin:0 0 10px}.track{margin-bottom:7px}.tabs button,select{padding:8px 12px;font-size:13px}.key{gap:10px;font-size:12px}#tiles{gap:5px}#tiles button{font-size:11px;padding:3px;text-align:center}.inspect{grid-template-columns:1fr;padding:15px}#zoom{max-width:220px;margin:auto}.lab{padding:17px}.label,small{font-size:10px}.number{margin-top:6px}.cost{padding:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body id="top">
+<nav class="wrap"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#922f55" stroke-width="2.7"><ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(-45 20 20)"/><path d="M1 20H39M20 1V39"/></g></svg>Fatima Mubasher</div><div class="key"><a href="#lab">Swatch lab</a><a href="https://github.com/fatimamubasherr/adaptive-visual-intelligence/tree/research/five-inspections">Source code ↗</a></div></nav>
+<main class="wrap">
+<header><canvas id="silk" aria-hidden="true"></canvas><div class="intro"><span class="label">Field notes &nbsp; / &nbsp; Computer vision &nbsp; 01</span>
+<h1>Five<br><em>Inspections</em></h1>
+<p>In my family’s factory, a change of yarn can make an entire batch look unfamiliar. If I could ask an inspector to review just five images, which five should I choose?</p>
+<a class="cta" href="#lab">Inspect the fabric <span>↓</span></a></div><div class="sig">Adaptive Visual Intelligence</div></header>
+<div class="strip"><div><b>32 × 32 px</b> synthetic swatches</div><div><b>5</b> labels per update</div><div><b>30</b> paired runs</div><div><b>3</b> texture settings</div></div>
+<section id="study">
+<span class="label">01 &nbsp; / &nbsp; Results</span><div class="flex"><h2>When the weave changes</h2><div class="tabs" id="settings"><button>No shift</button><button>Moderate</button><button>Strong</button></div></div>
+<p id="shiftText"></p>
+<div id="cards" class="cards" aria-live="polite"></div><p id="finding"></p>
+<details><summary>What counts as an error?</summary><p>Each test set contains 100 simulated flaws and 100 clean swatches. A miss means a flawed image passed inspection. A false alarm means a clean image was flagged. Their average is the overall error because the classes are balanced. Smaller numbers are better. Bars run from 0 to 100%.</p><p>The frozen detector keeps the cutoff learned from 120 source images. The other two update it with five labels from a pool of 100 new images. Random selection gives each image the same chance. Near-cutoff selection takes the five scores closest to the frozen cutoff, a simple proxy for uncertainty.</p></details>
+<div class="cost"><span class="label">What if a missed flaw costs more?</span><p>Imagine that reviewing one false alarm costs one unit. Adjust the cost of letting one flaw through.</p>
+<div class="flex"><label for="weight">Cost per missed flaw</label><b id="units"></b></div>
+<input id="weight" type="range" min="1" max="20" value="1" step="1"><output id="costResult" aria-live="polite"></output></div>
+</section>
+<section class="lab" id="lab"><span class="label">02 &nbsp; / &nbsp; Swatch lab &nbsp; · &nbsp; Seed 0</span><h2>Which five made the cut?</h2>
+<p>Each dot is one synthetic swatch. The detector flags anything at or above the mint line. Switch between strategies to see where each spends its five labels.</p>
+<div class="flex"><div class="tabs" id="methods"><button>Random</button><button>Near cutoff</button></div><select id="shift" aria-label="Texture shift"><option>No shift</option><option>Moderate shift</option><option>Strong shift</option></select></div>
+<canvas id="plot" role="img" aria-label="Distribution of 100 image scores"></canvas>
+<div class="key"><span><i class="legend grey"></i>Pool</span><span><i class="legend"></i>Selected</span><span><i class="legend tick"></i>Old cutoff</span></div>
+<p id="picked"></p>
+<div id="tiles" aria-label="Select a swatch to magnify"></div>
+<div class="inspect"><canvas id="zoom" width="320" height="320" role="img" aria-label="Enlarged synthetic swatch"></canvas><div><small id="swid"></small><h3 id="verdict"></h3><p id="detail"></p><label><input id="mark" type="checkbox" checked> Mark the highest contrast pixel</label></div></div>
+<p class="explain">The square marks the strongest local contrast. It can fall on ordinary texture, even when a flaw exists elsewhere. The simulator supplies the true label.</p>
+</section>
+<section><span class="label">03 &nbsp; / &nbsp; Research notes</span><h2>When uncertainty misleads</h2><div class="grid"><div><p>With a strong shift, the old cutoff flags almost everything. Choosing nearby examples leaves much of the new texture range unexplored. Random selection reduces false alarms here, but lets more defects through.</p></div><div><p><b>What I’d test next.</b> Give two slots to uncertain examples and three to samples from across the score distribution. Then repeat on separate rolls of real fabric, with an inspector defining which defects matter.</p></div></div>
+<details><summary>Read the experiment design and limitations</summary><p>The generator varies thread frequency, contrast and noise together. Each flaw is a dark 2 × 5 pixel patch. A swatch’s score is the largest absolute difference between an interior pixel and the mean of its four neighbours. The cutoff minimizes classification errors on the available labels. If tied during adaptation, the closest cutoff to the original wins.</p><p>The cost slider reweights observed errors per 200 test images. It excludes inspection overhead and training cost. It does not retrain the detector. The samples in this lab are the actual generated pixels from seed 0. The results above aggregate 30 seeds per setting.</p><p>This is a synthetic threshold study. It uses no factory photos, human annotations or trained neural networks. Performance on production fabrics remains unknown.</p></details></section></main>
+<footer class="wrap"><a href="#top">↑ &nbsp; Fatima Mubasher</a><button id="csv">Download all 270 results ↓</button></footer>
 <script>
 const data=/*RESULTS*/null
-const $=id=>document.getElementById(id), ctx=$('loom').getContext('2d')
-const palette=['#412344','#712d59','#da7780','#ffbe94','#f5d1a4','#bb90ba','#795888','#4c345e']
-ctx.fillStyle='#281a34';ctx.fillRect(0,0,620,470)
-for(let y=0;y<60;y++)for(let x=0;x<78;x++){
-let wave=Math.floor(4*Math.sin(x/12)+2*Math.cos(y/9)),stripe=Math.floor((x+y+wave+20)/5)%8,v=(x+y)%2
-ctx.fillStyle=palette[v?stripe:(Math.floor(x/7)+Math.floor(y/8))%8];ctx.fillRect(x*8,y*8,v?7:8,v?8:7)
-ctx.fillStyle='rgba(255,236,214,.3)';ctx.fillRect(x*8,y*8,v?2:7,v?7:2)}
-let shift=2,method=1
-const mean=a=>a.reduce((x,y)=>x+y)/a.length, errors=d=>d.misses.map((x,i)=>(x+d.alarms[i])/2)
+const csv=/*CSV*/null
+const $=id=>document.getElementById(id)
+function silk(){
+const c=$('silk'),g=c.getContext('2d'),w=c.width=1800,h=c.height=900
+let seed=174,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const glow=g.createRadialGradient(1280,420,0,1280,420,700)
+glow.addColorStop(0,'#7f355d');glow.addColorStop(1,'#201228');g.fillStyle=glow;g.fillRect(0,0,w,h)
+for(let i=0;i<1650;i++){g.fillStyle='rgba(255,219,179,'+rand()*.5+')';g.fillRect(rand()*w,rand()*h,2,2)}
+function cloth(n,colors,f){
+for(let i=0;i<n;i++){
+let t=i/n,grad=g.createLinearGradient(520,0,1800,0)
+colors.forEach((color,k)=>grad.addColorStop(k/(colors.length-1),color))
+g.strokeStyle=grad;g.lineWidth=i%12===0?2.3:.95;g.globalAlpha=.38+.6*rand();g.beginPath()
+for(let x=0;x<=w;x+=4)g.lineTo(x,f(x,t))
+g.stroke()}}
+cloth(178,['#522c6c','#994b89','#ffc295','#ac5692','#eaa1cc'],(x,t)=>290+185*Math.sin(x/205+t*1.9)+260*t-.15*(x-900))
+cloth(170,['#562e64','#ffbaa4','#ae6294','#f9c1ab','#eb6c78'],(x,t)=>640+162*Math.sin(x/209+2.6*t)-290*t-.21*(x-1100))
+cloth(125,['#603b89','#ad8bdf','#fdc89e','#8e69b7','#f28389'],(x,t)=>845+158*Math.sin(x/167+1.8*t)-195*t-.13*(x-900))
+g.globalAlpha=1
+for(let [x,y,r] of [[1140,142,24],[1520,469,17],[1600,87,11],[895,690,14],[1372,713,10]]){
+g.fillStyle='#ffedcb';g.beginPath();g.moveTo(x,y-r*1.5)
+for(let [a,b] of [[1,0],[0,1.5],[-1,0],[0,-1.5]])g.quadraticCurveTo(x,y,x+r*a,y+r*b)
+g.fill()}
+}
+silk()
+const keys=['frozen','random','margin'],titles=['Frozen cutoff','Random','Near cutoff'],mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+let shift=2,method=1,selected=0
+const current=()=>data[shift],chosen=()=>current()[keys[method+1]].examples
+function plot(){
+let c=$('plot'),w=c.clientWidth,h=170;c.width=w*2;c.height=h*2
+let g=c.getContext('2d');g.scale(2,2)
+const pool=current().pool,prior=current().cuts.frozen,start=Math.floor(Math.min(prior,...pool))-1,end=Math.ceil(Math.max(...pool))+1
+const x=v=>16+(w-32)*(v-start)/(end-start),cut=x(prior)
+g.fillStyle='#f2bfad12';g.fillRect(cut,30,w-cut-16,103);g.fillStyle='#92e6d3';g.fillRect(cut-1,23,2,112)
+g.font='12px monospace';g.textAlign='center';g.fillText('Cutoff '+prior,Math.max(40,Math.min(w-40,cut)),15)
+const picks=chosen().map(e=>e[0]),points=pool.map((v,i)=>[x(v),38+((i*37)%100)*.89,i])
+for(const [xx,yy,i] of points.sort((a,b)=>picks.indexOf(a[2])-picks.indexOf(b[2]))){
+const hit=picks.includes(i)
+g.beginPath();g.arc(xx,yy,hit?5:2.7,0,7);g.fillStyle=hit?'#ffb58f':'#b7a6bf';g.fill()
+if(picks[selected]===i){g.beginPath();g.arc(xx,yy,9,0,7);g.strokeStyle='white';g.stroke()}}
+g.fillStyle='#e2ccd8';g.fillText(start,16,155);g.fillText(end,w-16,155);g.fillText('Contrast score →',w/2,155)
+c.setAttribute('aria-label','100 contrast scores. Old cutoff '+prior+'. Selected scores '+picks.map(i=>pool[i]).join(', '))
+}
+function pixels(c,s){
+c.width=c.height=32;let a=c.getContext('2d'),p=a.createImageData(32,32),v=Array.from(atob(s),z=>z.charCodeAt(0))
+v.forEach((z,j)=>p.data.set([z,z,z,255],j*4));a.putImageData(p,0,0)
+let best=-1,idx=0
+for(let y=1;y<31;y++)for(let x=1;x<31;x++){let i=y*32+x,d=Math.abs(v[i]-(v[i-1]+v[i+1]+v[i-32]+v[i+32])/4);if(d>best){best=d;idx=i}}
+return [best,idx]
+}
+function inspect(){
+const [i,y,s]=chosen()[selected],source=document.createElement('canvas'),[score,idx]=pixels(source,s)
+if(score!==current().pool[i])throw Error('Score mismatch')
+let ctx=$('zoom').getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(source,0,0,320,320)
+if($('mark').checked){ctx.strokeStyle='#331b39';ctx.lineWidth=5;ctx.strokeRect(idx%32*10-2,Math.floor(idx/32)*10-2,14,14);ctx.strokeStyle='#ffdf80';ctx.lineWidth=3;ctx.strokeRect(idx%32*10-2,Math.floor(idx/32)*10-2,14,14)}
+let old=current().cuts.frozen,updated=current().cuts[keys[method+1]],verdict=t=>score>=t?'flag':'pass'
+$('swid').textContent='Swatch #'+i+' · '+(y?'Simulated flaw':'Clean fabric')
+$('verdict').textContent='Score '+score+' · '+verdict(old)+' → '+verdict(updated)
+$('detail').textContent='The original cutoff was '+old+'. After five labels, the cutoff is '+updated+'. This image was used for calibration, so it is excluded from the test results.'
+Array.from($('tiles').children).forEach((b,j)=>b.setAttribute('aria-pressed',selected===j));plot()
+}
+function cost(){
+const n=+$('weight').value;$('units').textContent=n+(n===1?' unit':' units')
+const costs=keys.map(k=>mean(current()[k].misses)*n+mean(current()[k].alarms))
+$('costResult').textContent='Lowest average cost per 200 images: '+titles[costs.indexOf(Math.min(...costs))]+'. '+costs.map((v,i)=>titles[i]+' '+v.toFixed(1)).join(' · ')
+}
 function draw(){
 if(!data)return
-const group=data[shift]
+selected=0
+$('shift').selectedIndex=shift
 for(const [id,n] of [['settings',shift],['methods',method]])Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
-$('cards').innerHTML=Object.values(group).map((d,i)=>{
-const m=mean(d.misses),a=mean(d.alarms)
-return '<div class="card"><small>'+['Frozen','Random','Near cutoff'][i]+'</small><b>'+mean(errors(d)).toFixed(2)+'%</b><div>Missed flaws · '+m.toFixed(1)+'%<i style="width:'+m+'%"></i>False alarms · '+a.toFixed(1)+'%<i style="width:'+a+'%"></i></div></div>'}).join('')
-const delta=errors(group.margin).map((x,i)=>x-errors(group.random)[i])
-$('finding').textContent='Across 30 paired runs, random selection had lower error in '+delta.filter(x=>x>0).length+', near-cutoff selection in '+delta.filter(x=>x<0).length+', and '+delta.filter(x=>x===0).length+' tied.'
-const samples=(method?group.margin:group.random).examples
+$('shiftText').textContent=['Same texture distribution as training. Does updating the detector help when the fabric hasn’t changed?','A modest change in weave frequency, contrast and noise. Both strategies have five labels to adjust.','The largest change in weave frequency, contrast and noise. The old detector flags almost every clean image.'][shift]
+$('cards').innerHTML=keys.map((k,i)=>{
+let m=mean(current()[k].misses),a=mean(current()[k].alarms)
+return '<div class="card"><small>'+titles[i]+'</small><div class="number">'+((m+a)/2).toFixed(2)+'%</div><div class="sub">Average test error</div>'+[m,a].map((v,j)=>'<div class="flex">'+['Missed flaws','False alarms'][j]+'<b>'+v.toFixed(1)+'%</b></div><div class="track"><i style="width:'+v+'%"></i></div>').join('')+'</div>'}).join('')
+let {random:r,margin:u}=current(),delta=r.misses.map((v,i)=>v+r.alarms[i]-u.misses[i]-u.alarms[i])
+$('finding').textContent='In 30 paired runs, random selection had lower error in '+delta.filter(v=>v<0).length+', near-cutoff selection in '+delta.filter(v=>v>0).length+', and '+delta.filter(v=>v===0).length+' tied.'
 $('tiles').replaceChildren()
-for(let [i,y,s] of samples){
-let box=document.createElement('div'),c=document.createElement('canvas');c.width=c.height=32
-let a=c.getContext('2d'),p=a.createImageData(32,32)
-Array.from(atob(s)).forEach((z,j)=>{let v=z.charCodeAt(0);p.data.set([v,v,v,255],4*j)});a.putImageData(p,0,0)
-box.append(c,document.createTextNode('#'+i+' · '+(y?'flaw':'clean')));$('tiles').append(box)}
-$('picked').textContent=samples.filter(x=>x[1]).length+' of 5 selected images contain a simulated flaw.'
+chosen().forEach(([i,y,s],j)=>{let b=document.createElement('button'),c=document.createElement('canvas');pixels(c,s);b.append(c,document.createTextNode('#'+i));b.onclick=()=>{selected=j;inspect()};$('tiles').append(b)})
+$('picked').textContent=chosen().filter(x=>x[1]).length+' of the five selected images contain a flaw. Select a swatch to see how the decision changes.'
+inspect();cost()
 }
 for(const id of ['settings','methods'])Array.from($(id).children).forEach((b,i)=>b.onclick=()=>{if(id==='settings')shift=i;else method=i;draw()})
-draw()
-</script></html>
+$('shift').onchange=e=>{shift=e.target.selectedIndex;draw()}
+$('weight').oninput=cost;$('mark').onchange=inspect
+$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='five-inspections.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+window.onresize=()=>{if(data)plot()};draw()
+</script></body></html>
